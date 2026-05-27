@@ -1,0 +1,1187 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🌟 猜猜我是谁 - 六一儿童节卡通形象猜谜 🌟</title>
+    <style>
+        :root {
+            --bg-start: #fff0f5;
+            --bg-mid: #fce4ec;
+            --bg-end: #f3e5f5;
+            --card-bg: #ffffff;
+            --card-shadow: 0 8px 32px rgba(255, 105, 135, 0.18);
+            --card-shadow-hover: 0 16px 40px rgba(255, 105, 135, 0.3);
+            --pink: #ff6b8a;
+            --pink-light: #ffb3c6;
+            --purple: #c084d9;
+            --mint: #7ec8a0;
+            --yellow: #ffe0a0;
+            --text: #5d4037;
+            --text-light: #8d6e63;
+            --radius: 22px;
+            --radius-sm: 14px;
+            --font-title: 'Comic Sans MS', 'Chalkboard SE', 'Hiragino Maru Gothic Pro', 'Rounded Mplus 1c', 'ZCOOL QingKe HuangYou', cursive, sans-serif;
+            --font-body: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', sans-serif;
+            --transition: 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+            --transition-soft: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-body);
+            min-height: 100vh;
+            background: linear-gradient(160deg, #fff0f5 0%, #fce4ec 25%, #f8e8ff 50%, #e8f5e9 75%, #fff9e6 100%);
+            background-attachment: fixed;
+            overflow-x: hidden;
+            cursor: default;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            transition: background 0.8s ease;
+        }
+
+        /* 飘落粒子 Canvas */
+        #particlesCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0.7;
+        }
+
+        /* 主容器 */
+        .main-container {
+            position: relative;
+            z-index: 1;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px 28px 40px;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* 顶部标题栏 */
+        .header {
+            text-align: center;
+            padding: 18px 10px 8px;
+            position: relative;
+        }
+        .header .title-wrapper {
+            display: inline-block;
+            position: relative;
+        }
+        .header h1 {
+            font-family: var(--font-title);
+            font-size: clamp(1.8rem, 4vw, 2.6rem);
+            color: #e75480;
+            letter-spacing: 0.04em;
+            text-shadow: 2px 2px 0 #ffe0e8, 4px 4px 0 rgba(255, 150, 170, 0.25);
+            animation: titleBounce 2.2s ease-in-out infinite;
+            margin: 0;
+            line-height: 1.3;
+        }
+        .header .subtitle {
+            font-size: 1rem;
+            color: #c084d9;
+            font-weight: 500;
+            margin-top: 4px;
+            letter-spacing: 0.05em;
+        }
+        .header .decorations {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            pointer-events: none;
+            width: 100%;
+            max-width: 600px;
+            height: 80px;
+            z-index: -1;
+        }
+        .header .deco-star {
+            position: absolute;
+            font-size: 1.6rem;
+            animation: floatStar 3s ease-in-out infinite;
+        }
+        .header .deco-star:nth-child(1) { left: 5%; top: 0; animation-delay: 0s; }
+        .header .deco-star:nth-child(2) { left: 18%; top: -10px; animation-delay: 0.7s; font-size: 1.2rem; }
+        .header .deco-star:nth-child(3) { right: 8%; top: 5px; animation-delay: 1.4s; font-size: 1.8rem; }
+        .header .deco-star:nth-child(4) { right: 20%; top: -8px; animation-delay: 2s; font-size: 1rem; }
+        .header .deco-star:nth-child(5) { left: 40%; top: 8px; animation-delay: 1s; font-size: 1.3rem; }
+
+        @keyframes titleBounce {
+            0%, 100% { transform: translateY(0) scale(1); }
+            15% { transform: translateY(-10px) scale(1.03); }
+            30% { transform: translateY(0) scale(0.98); }
+            45% { transform: translateY(-5px) scale(1.02); }
+            60% { transform: translateY(0) scale(1); }
+        }
+        @keyframes floatStar {
+            0%, 100% { transform: translateY(0) rotate(0deg); opacity: 0.7; }
+            25% { transform: translateY(-18px) rotate(12deg); opacity: 1; }
+            50% { transform: translateY(-6px) rotate(-5deg); opacity: 0.8; }
+            75% { transform: translateY(-20px) rotate(8deg); opacity: 0.9; }
+        }
+
+        /* 控制栏 */
+        .controls-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            padding: 12px 18px;
+            background: rgba(255, 255, 255, 0.75);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-radius: 50px;
+            margin: 10px auto 22px;
+            box-shadow: 0 4px 20px rgba(180, 140, 160, 0.15);
+            border: 2px dashed #f0d5e0;
+            position: sticky;
+            top: 14px;
+            z-index: 100;
+            transition: all 0.3s ease;
+        }
+        .controls-bar:hover {
+            border-color: #f0b8cc;
+            box-shadow: 0 6px 28px rgba(180, 140, 160, 0.22);
+        }
+
+        .btn {
+            font-family: var(--font-body);
+            font-weight: 600;
+            font-size: 0.9rem;
+            padding: 10px 18px;
+            border-radius: 50px;
+            border: none;
+            cursor: pointer;
+            letter-spacing: 0.03em;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            white-space: nowrap;
+            outline: none;
+            position: relative;
+            overflow: hidden;
+            background: #fff;
+            color: #7c5c78;
+            border: 2px solid #e8d0dc;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+        }
+        .btn:active { transform: scale(0.94); }
+        .btn:hover {
+            border-color: #d0a8bc;
+            background: #fef5f8;
+        }
+        .btn.active {
+            background: #fce4ec;
+            border-color: #f48fb1;
+            color: #d6336c;
+            box-shadow: 0 4px 16px rgba(244,143,177,0.3);
+        }
+        .btn-upload {
+            background: linear-gradient(135deg, #ff7eb3, #ff6b8a);
+            color: #fff;
+            box-shadow: 0 6px 22px rgba(255,107,138,0.35);
+            border: none;
+            font-size: 1rem;
+            padding: 11px 22px;
+        }
+        .btn-upload:hover {
+            box-shadow: 0 10px 30px rgba(255,107,138,0.5);
+            transform: translateY(-2px);
+            background: linear-gradient(135deg, #ff7eb3, #ff6b8a);
+            color: #fff;
+        }
+        .btn-icon { font-size: 1.2rem; line-height: 1; }
+        .btn-label { font-size: 0.85rem; }
+
+        /* 速度滑块 */
+        .speed-control {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: #fff;
+            padding: 6px 14px;
+            border-radius: 50px;
+            border: 2px solid #e8d0dc;
+            font-size: 0.85rem;
+            color: #7c5c78;
+            font-weight: 500;
+        }
+        .speed-control input[type=range] {
+            width: 80px;
+            accent-color: #f48fb1;
+            cursor: pointer;
+        }
+        .speed-value {
+            min-width: 40px;
+            text-align: center;
+            font-weight: 700;
+            color: #d6336c;
+        }
+
+        #fileInput { display: none; }
+
+        /* 信息提示 */
+        .info-banner {
+            text-align: center;
+            font-size: 0.9rem;
+            color: #b08a9e;
+            padding: 4px 0 10px;
+            letter-spacing: 0.03em;
+            animation: fadeInUp 0.6s ease;
+        }
+        .info-banner .emoji-pulse {
+            display: inline-block;
+            animation: pulseEmoji 1.5s ease-in-out infinite;
+        }
+        @keyframes pulseEmoji {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.35); }
+        }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* 照片展示区 */
+        .gallery-wrapper {
+            position: relative;
+            flex: 1;
+            border-radius: 28px;
+            background: rgba(255,255,255,0.5);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border: 3px dashed #f0d5e8;
+            box-shadow: inset 0 2px 16px rgba(200,160,180,0.08);
+            overflow: hidden;
+            min-height: 350px;
+            transition: all 0.4s ease;
+        }
+        .gallery-wrapper.has-photos {
+            border: 3px solid #f5dde8;
+            background: rgba(255,255,255,0.55);
+        }
+        .gallery-scroll {
+            display: flex;
+            flex-wrap: wrap;
+            align-content: flex-start;
+            gap: 16px;
+            padding: 24px 20px;
+            height: 100%;
+            max-height: 65vh;
+            overflow-y: auto;
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+            cursor: grab;
+            justify-content: center;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: thin;
+            scrollbar-color: #f0c8d8 transparent;
+        }
+        .gallery-scroll:active { cursor: grabbing; }
+        .gallery-scroll.auto-scrolling { scroll-behavior: smooth; cursor: default; }
+        .gallery-scroll::-webkit-scrollbar { width: 8px; }
+        .gallery-scroll::-webkit-scrollbar-track { background: transparent; border-radius: 10px; }
+        .gallery-scroll::-webkit-scrollbar-thumb { background: #f0c8d8; border-radius: 10px; border: 2px solid transparent; background-clip: padding-box; }
+        .gallery-scroll::-webkit-scrollbar-thumb:hover { background: #e8a8be; }
+
+        /* 空状态 */
+        .empty-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            min-height: 320px;
+            text-align: center;
+            color: #c090a8;
+            gap: 10px;
+            padding: 40px;
+        }
+        .empty-state .empty-icon { font-size: 5rem; animation: floatEmoji 2.5s ease-in-out infinite; }
+        .empty-state .empty-text { font-size: 1.2rem; font-weight: 500; letter-spacing: 0.04em; }
+        .empty-state .empty-hint { font-size: 0.85rem; color: #c8a0b5; }
+        @keyframes floatEmoji {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        /* 照片卡片 */
+        .photo-card {
+            width: 150px;
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            box-shadow: var(--card-shadow);
+            cursor: pointer;
+            transition: var(--transition);
+            position: relative;
+            overflow: visible;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            animation: cardAppear 0.5s ease both;
+            flex-shrink: 0;
+            z-index: 1;
+        }
+        .photo-card:hover {
+            transform: translateY(-8px) scale(1.04);
+            box-shadow: var(--card-shadow-hover);
+            z-index: 10;
+        }
+        .photo-card:active { transform: scale(0.96); transition: 0.15s ease; }
+        .photo-card.revealed {
+            box-shadow: 0 10px 34px rgba(130,180,130,0.28);
+            border: 2px solid #c8e6c9;
+        }
+        @keyframes cardAppear {
+            from { opacity: 0; transform: translateY(30px) scale(0.8); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .card-image-wrap {
+            width: 110px;
+            height: 110px;
+            border-radius: 50%;
+            overflow: hidden;
+            margin: 16px 16px 8px;
+            background: linear-gradient(135deg, #ffe8f0, #f8e8ff, #e8f5ff);
+            box-shadow: 0 4px 16px rgba(180,140,160,0.2);
+            position: relative;
+            flex-shrink: 0;
+            transition: var(--transition-soft);
+            border: 3px solid #fff;
+        }
+        .photo-card:hover .card-image-wrap { box-shadow: 0 8px 24px rgba(200,120,150,0.35); border-color: #ffe0ec; }
+        .card-image-wrap img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            transition: transform 0.4s ease;
+        }
+        .photo-card:hover .card-image-wrap img { transform: scale(1.08); }
+
+        .card-name-tag {
+            width: 85%;
+            min-height: 38px;
+            background: #fdf2f6;
+            border-radius: var(--radius-sm);
+            margin: 0 10px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.95rem;
+            letter-spacing: 0.05em;
+            color: #d4687c;
+            cursor: pointer;
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+            text-align: center;
+            padding: 6px 8px;
+            border: 2px dashed #f0d0dc;
+        }
+        .card-name-tag:hover { background: #fde8ef; border-color: #f0b8cc; }
+        .card-name-tag .name-hidden { display: flex; align-items: center; gap: 4px; color: #c890a0; font-size: 0.85rem; letter-spacing: 0.06em; transition: var(--transition-soft); }
+        .card-name-tag .name-real { display: none; color: #c0392b; font-size: 1rem; letter-spacing: 0.06em; animation: popReveal 0.45s cubic-bezier(0.34,1.56,0.64,1); }
+        .card-name-tag.revealed .name-hidden { display: none; }
+        .card-name-tag.revealed .name-real { display: block; }
+        .card-name-tag.revealed {
+            background: #e8f5e9;
+            border-color: #a5d6a7;
+            color: #2e7d32;
+            border-style: solid;
+        }
+        @keyframes popReveal {
+            0% { transform: scale(0.3); opacity: 0; }
+            60% { transform: scale(1.2); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .card-sparkle {
+            position: absolute;
+            font-size: 1.1rem;
+            pointer-events: none;
+            animation: sparkleFloat 2s ease-in-out infinite;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        .photo-card:hover .card-sparkle { opacity: 1; }
+        .card-sparkle:nth-child(3) { top: -6px; left: 15px; animation-delay: 0s; }
+        .card-sparkle:nth-child(4) { top: 10px; right: 10px; animation-delay: 0.6s; font-size: 0.8rem; }
+        .card-sparkle:nth-child(5) { bottom: 50px; left: 8px; animation-delay: 1.2s; font-size: 0.9rem; }
+        @keyframes sparkleFloat {
+            0%, 100% { transform: translateY(0) scale(1); opacity: 0.5; }
+            50% { transform: translateY(-12px) scale(1.3); opacity: 1; }
+        }
+
+        /* 响应式 */
+        @media (max-width: 768px) {
+            .main-container { padding: 10px 8px 24px; }
+            .controls-bar { gap: 6px; padding: 8px 10px; border-radius: 36px; top: 8px; }
+            .btn { font-size: 0.75rem; padding: 7px 10px; gap: 4px; }
+            .btn-upload { font-size: 0.8rem; padding: 9px 16px; }
+            .photo-card { width: 120px; border-radius: 18px; }
+            .card-image-wrap { width: 85px; height: 85px; margin: 12px 10px 6px; }
+            .card-name-tag { min-height: 32px; font-size: 0.75rem; margin: 0 6px 10px; border-radius: 10px; }
+            .card-name-tag .name-real { font-size: 0.8rem; }
+            .gallery-scroll { gap: 12px; padding: 16px 10px; max-height: 55vh; }
+            .header h1 { font-size: 1.4rem; }
+            .header .subtitle { font-size: 0.8rem; }
+            .speed-control { padding: 4px 10px; font-size: 0.7rem; }
+            .speed-control input[type=range] { width: 60px; }
+        }
+    </style>
+</head>
+<body>
+    <canvas id="particlesCanvas"></canvas>
+
+    <div class="main-container">
+        <header class="header">
+            <div class="decorations">
+                <span class="deco-star">⭐</span><span class="deco-star">🌸</span><span class="deco-star">🎀</span><span class="deco-star">💫</span><span class="deco-star">✨</span>
+            </div>
+            <div class="title-wrapper">
+                <h1>🌟 猜猜我是谁 🌟</h1>
+                <p class="subtitle">🎈 六一儿童节 · 卡通形象猜谜大会 🎈</p>
+            </div>
+        </header>
+
+        <div class="controls-bar" id="controlsBar">
+            <button class="btn btn-upload" id="btnUpload" title="上传PNG照片">📸 导入照片</button>
+            <input type="file" id="fileInput" accept="image/png,image/jpeg,image/webp" multiple>
+            <button class="btn" id="btnAutoScroll" title="自动滚动浏览">🎠 <span class="btn-label">自动滚动</span></button>
+            <div class="speed-control" id="speedControl" title="拖动调节滚动速度">
+                🐢<input type="range" id="speedSlider" min="0.3" max="2.0" step="0.1" value="0.8"><span class="speed-value" id="speedValue">0.8</span>🐇
+            </div>
+            <button class="btn" id="btnMusic" title="背景音乐开关">🎵 <span class="btn-label">音乐</span></button>
+            <button class="btn" id="btnResetAll" title="清除所有照片">🔄 重置</button>
+            <button class="btn" id="btnHideAll" title="全部重新隐藏名字">🙈 全部隐藏</button>
+            <button class="btn" id="btnExport" title="导出照片数据为文件">💾 导出</button>
+            <button class="btn" id="btnImport" title="从文件导入照片数据">📂 导入</button>
+            <input type="file" id="importFileInput" accept=".json" style="display:none;">
+        </div>
+
+        <div class="info-banner" id="infoBanner">
+            <span class="emoji-pulse">👆</span> 点击卡片下方标签揭晓名字，猜猜谁是谁！
+        </div>
+
+        <div class="gallery-wrapper" id="galleryWrapper">
+            <div class="gallery-scroll" id="galleryScroll">
+                <div class="empty-state" id="emptyState">
+                    <span class="empty-icon">🖼️</span>
+                    <span class="empty-text">还没有导入照片哦~</span>
+                    <span class="empty-hint">点击「📸 导入照片」或拖拽文件到页面<br>文件名将作为显示名字（如 张三.png → 张三）</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    (function() {
+        // DOM元素
+        const galleryScroll = document.getElementById('galleryScroll');
+        const galleryWrapper = document.getElementById('galleryWrapper');
+        const emptyState = document.getElementById('emptyState');
+        const fileInput = document.getElementById('fileInput');
+        const btnUpload = document.getElementById('btnUpload');
+        const btnAutoScroll = document.getElementById('btnAutoScroll');
+        const btnMusic = document.getElementById('btnMusic');
+        const btnResetAll = document.getElementById('btnResetAll');
+        const btnHideAll = document.getElementById('btnHideAll');
+        const btnExport = document.getElementById('btnExport');
+        const btnImport = document.getElementById('btnImport');
+        const importFileInput = document.getElementById('importFileInput');
+        const infoBanner = document.getElementById('infoBanner');
+        const speedSlider = document.getElementById('speedSlider');
+        const speedValue = document.getElementById('speedValue');
+        const particlesCanvas = document.getElementById('particlesCanvas');
+        const ctx = particlesCanvas.getContext('2d');
+
+        // 状态变量
+        let photoDataList = [];          // { name, dataUrl, id }
+        let isAutoScrolling = false;
+        let autoScrollTimer = null;
+        let autoScrollSpeed = 0.8;      // 默认值，与滑块同步
+        let isMusicPlaying = false;
+        let audioCtx = null;
+        let musicGainNode = null;
+        let musicIntervalId = null;
+        let photoIdCounter = 0;
+
+        // 本地存储键名
+        const STORAGE_KEY = 'cartoon_guess_who_photos';
+
+        // ========== 图片压缩工具（为了存储） ==========
+        function compressImage(dataUrl, maxWidth = 200, maxHeight = 200, quality = 0.6) {
+            return new Promise((resolve) => {
+                const img = new Image();
+                img.onload = () => {
+                    const canvas = document.createElement('canvas');
+                    let w = img.width, h = img.height;
+                    if (w > h) { if (w > maxWidth) { h *= maxWidth / w; w = maxWidth; } }
+                    else { if (h > maxHeight) { w *= maxHeight / h; h = maxHeight; } }
+                    canvas.width = w;
+                    canvas.height = h;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, w, h);
+                    resolve(canvas.toDataURL('image/jpeg', quality));
+                };
+                img.src = dataUrl;
+            });
+        }
+
+        // ========== 本地存储管理 ==========
+        function saveToStorage() {
+            try {
+                const data = photoDataList.map(item => ({ name: item.name, dataUrl: item.dataUrl, id: item.id }));
+                const json = JSON.stringify(data);
+                if (json.length > 5 * 1024 * 1024) {
+                    console.warn('存储数据接近限制，请考虑导出备份');
+                }
+                localStorage.setItem(STORAGE_KEY, json);
+            } catch (e) {
+                console.error('保存到本地存储失败:', e);
+                alert('浏览器存储空间不足！建议导出照片数据备份，或清理部分照片。');
+            }
+        }
+
+        function loadFromStorage() {
+            try {
+                const json = localStorage.getItem(STORAGE_KEY);
+                if (!json) return [];
+                const data = JSON.parse(json);
+                if (!Array.isArray(data)) return [];
+                // 恢复照片数据，并确保id不重复
+                photoIdCounter = Math.max(...data.map(d => d.id || 0), 0);
+                return data.map(d => ({
+                    name: d.name || '未知',
+                    dataUrl: d.dataUrl,
+                    id: d.id || (++photoIdCounter)
+                }));
+            } catch (e) {
+                console.error('读取本地存储失败:', e);
+                return [];
+            }
+        }
+
+        function clearStorage() {
+            localStorage.removeItem(STORAGE_KEY);
+        }
+
+        // ========== 导出 / 导入 ==========
+        function exportData() {
+            if (photoDataList.length === 0) {
+                alert('没有照片数据可以导出~');
+                return;
+            }
+            const data = photoDataList.map(item => ({ name: item.name, dataUrl: item.dataUrl, id: item.id }));
+            const json = JSON.stringify(data, null, 2);
+            const blob = new Blob([json], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `卡通猜谜照片备份_${new Date().toISOString().slice(0,10)}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            playClickSound();
+        }
+
+        function importData(file) {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const json = e.target.result;
+                    const data = JSON.parse(json);
+                    if (!Array.isArray(data)) throw new Error('格式错误');
+                    const imported = data.map(d => ({
+                        name: d.name || '同学',
+                        dataUrl: d.dataUrl,
+                        id: d.id || (++photoIdCounter)
+                    }));
+                    if (imported.length === 0) {
+                        alert('文件中没有照片数据');
+                        return;
+                    }
+                    // 合并或替换？这里询问用户
+                    if (photoDataList.length > 0) {
+                        if (confirm('当前已有照片，导入将覆盖现有数据，确定继续吗？')) {
+                            photoDataList = imported;
+                            photoIdCounter = Math.max(...imported.map(d => d.id), photoIdCounter);
+                            renderAllPhotos();
+                            saveToStorage();
+                            playClickSound();
+                        }
+                    } else {
+                        photoDataList = imported;
+                        photoIdCounter = Math.max(...imported.map(d => d.id), photoIdCounter);
+                        renderAllPhotos();
+                        saveToStorage();
+                        playClickSound();
+                    }
+                } catch (err) {
+                    alert('导入失败，请选择正确的JSON备份文件。');
+                    console.error(err);
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        // ========== 粒子系统 ==========
+        const particles = [];
+        const particleShapes = ['⭐','🌸','💖','✨','🎀','💝','🌟','🍀','🦋','💫'];
+        function resizeCanvas() {
+            particlesCanvas.width = window.innerWidth;
+            particlesCanvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+        function createParticle() {
+            return {
+                x: Math.random() * particlesCanvas.width,
+                y: -40 - Math.random() * 200,
+                size: 10 + Math.random() * 22,
+                speedY: 0.3 + Math.random() * 1.1,
+                speedX: (Math.random() - 0.5) * 0.5,
+                wobble: Math.random() * Math.PI * 2,
+                wobbleSpeed: 0.01 + Math.random() * 0.03,
+                shape: particleShapes[Math.floor(Math.random() * particleShapes.length)],
+                opacity: 0.35 + Math.random() * 0.55,
+                rotation: Math.random() * 360,
+                rotSpeed: (Math.random() - 0.5) * 1.5,
+            };
+        }
+        for (let i = 0; i < 40; i++) {
+            const p = createParticle();
+            p.y = Math.random() * particlesCanvas.height;
+            particles.push(p);
+        }
+        function updateParticles() {
+            for (let i = 0; i < particles.length; i++) {
+                const p = particles[i];
+                p.y += p.speedY;
+                p.x += p.speedX + Math.sin(p.wobble) * 0.35;
+                p.wobble += p.wobbleSpeed;
+                p.rotation += p.rotSpeed;
+                if (p.y > particlesCanvas.height + 50) { p.y = -40 - Math.random() * 60; p.x = Math.random() * particlesCanvas.width; }
+                if (p.x < -30) p.x = particlesCanvas.width + 30;
+                if (p.x > particlesCanvas.width + 30) p.x = -30;
+            }
+        }
+        function drawParticles() {
+            ctx.clearRect(0, 0, particlesCanvas.width, particlesCanvas.height);
+            for (const p of particles) {
+                ctx.save();
+                ctx.globalAlpha = p.opacity;
+                ctx.translate(p.x, p.y);
+                ctx.rotate((p.rotation * Math.PI) / 180);
+                ctx.font = `${p.size}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(p.shape, 0, 0);
+                ctx.restore();
+            }
+        }
+        function particleLoop() {
+            updateParticles();
+            drawParticles();
+            requestAnimationFrame(particleLoop);
+        }
+        particleLoop();
+
+        // ========== 音频系统（修复音量、增加用户手势引导） ==========
+        function initAudioContext() {
+            if (!audioCtx) {
+                try {
+                    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                    musicGainNode = audioCtx.createGain();
+                    musicGainNode.gain.value = 0.3;   // 提升音量
+                    musicGainNode.connect(audioCtx.destination);
+                } catch (e) {
+                    console.warn('Web Audio API 不可用');
+                    audioCtx = null;
+                }
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function playClickSound() {
+            if (!audioCtx) return;
+            try {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(880, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(1200, audioCtx.currentTime + 0.08);
+                osc.frequency.exponentialRampToValueAtTime(660, audioCtx.currentTime + 0.2);
+                gain.gain.setValueAtTime(0.25, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.22);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(audioCtx.currentTime);
+                osc.stop(audioCtx.currentTime + 0.25);
+            } catch (e) {}
+        }
+
+        function playRevealSound() {
+            if (!audioCtx) return;
+            try {
+                [523, 659, 784].forEach((freq, i) => {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.value = freq;
+                    const t = audioCtx.currentTime + i * 0.09;
+                    gain.gain.setValueAtTime(0.2, t);
+                    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(t);
+                    osc.stop(t + 0.2);
+                });
+            } catch (e) {}
+        }
+
+        function startBackgroundMusic() {
+            if (!audioCtx || musicIntervalId) return;
+            const melody = [523,587,659,698,784,698,659,587, 523,659,784,880,784,659,587,523, 440,523,587,659,698,784,880,784, 698,659,587,523,587,659,523,440];
+            const noteDuration = 0.22;
+            let noteIndex = 0;
+            function playNote() {
+                if (!audioCtx || !isMusicPlaying) return;
+                try {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.value = melody[noteIndex % melody.length];
+                    gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + noteDuration * 0.85);
+                    osc.connect(gain);
+                    gain.connect(musicGainNode || audioCtx.destination);
+                    osc.start(audioCtx.currentTime);
+                    osc.stop(audioCtx.currentTime + noteDuration);
+                } catch (e) {}
+                noteIndex++;
+            }
+            playNote();
+            musicIntervalId = setInterval(() => {
+                if (!isMusicPlaying) {
+                    clearInterval(musicIntervalId);
+                    musicIntervalId = null;
+                    return;
+                }
+                playNote();
+            }, noteDuration * 1000);
+        }
+
+        function stopBackgroundMusic() {
+            if (musicIntervalId) {
+                clearInterval(musicIntervalId);
+                musicIntervalId = null;
+            }
+        }
+
+        function toggleMusic() {
+            initAudioContext();
+            if (!audioCtx) {
+                alert('您的浏览器不支持音频播放~');
+                return;
+            }
+            // 确保 audioCtx 是活跃状态（用户手势后）
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+            isMusicPlaying = !isMusicPlaying;
+            if (isMusicPlaying) {
+                startBackgroundMusic();
+                btnMusic.classList.add('active');
+                btnMusic.querySelector('.btn-label').textContent = '音乐:开';
+            } else {
+                stopBackgroundMusic();
+                btnMusic.classList.remove('active');
+                btnMusic.querySelector('.btn-label').textContent = '音乐';
+            }
+        }
+
+        // ========== 卡片渲染与交互 ==========
+        function createPhotoCard(photoData) {
+            const card = document.createElement('div');
+            card.className = 'photo-card';
+            card.setAttribute('data-id', photoData.id);
+            card.innerHTML = `
+                <span class="card-sparkle">✨</span>
+                <span class="card-sparkle">💖</span>
+                <span class="card-sparkle">⭐</span>
+                <div class="card-image-wrap">
+                    <img src="${photoData.dataUrl}" alt="${escapeHTML(photoData.name)}" loading="lazy">
+                </div>
+                <div class="card-name-tag" title="点击揭晓名字">
+                    <span class="name-hidden">🌸 ??? 🌸</span>
+                    <span class="name-real">${escapeHTML(photoData.name)}</span>
+                </div>
+            `;
+            const nameTag = card.querySelector('.card-name-tag');
+            const imageWrap = card.querySelector('.card-image-wrap');
+            const revealHandler = (e) => {
+                e.stopPropagation();
+                initAudioContext();
+                if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+                const isRevealed = nameTag.classList.contains('revealed');
+                if (!isRevealed) {
+                    nameTag.classList.add('revealed');
+                    card.classList.add('revealed');
+                    playRevealSound();
+                } else {
+                    nameTag.classList.remove('revealed');
+                    card.classList.remove('revealed');
+                    playClickSound();
+                }
+                updateInfoBanner();
+            };
+            nameTag.addEventListener('click', revealHandler);
+            imageWrap.addEventListener('click', revealHandler);
+            return card;
+        }
+
+        function escapeHTML(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        function renderAllPhotos() {
+            const existingCards = galleryScroll.querySelectorAll('.photo-card');
+            existingCards.forEach(c => c.remove());
+            if (photoDataList.length === 0) {
+                emptyState.style.display = 'flex';
+                galleryWrapper.classList.remove('has-photos');
+                updateInfoBanner();
+                return;
+            }
+            emptyState.style.display = 'none';
+            galleryWrapper.classList.add('has-photos');
+            photoDataList.forEach((data, index) => {
+                const card = createPhotoCard(data);
+                card.style.animationDelay = `${index * 0.04}s`;
+                galleryScroll.appendChild(card);
+            });
+            updateInfoBanner();
+            // 每次渲染后自动保存
+            saveToStorage();
+        }
+
+        function updateInfoBanner() {
+            if (photoDataList.length === 0) {
+                infoBanner.innerHTML = '<span class="emoji-pulse">👆</span> 点击「📸 导入照片」或拖拽文件到页面开始吧！';
+            } else {
+                const revealed = galleryScroll.querySelectorAll('.card-name-tag.revealed').length;
+                const total = photoDataList.length;
+                if (revealed === 0) {
+                    infoBanner.innerHTML = '<span class="emoji-pulse">👆</span> 点击卡片下方 <b>「🌸 ??? 🌸」</b> 标签揭晓名字！';
+                } else if (revealed < total) {
+                    infoBanner.innerHTML = `🎉 已揭晓 <b>${revealed}</b> / <b>${total}</b> 位同学，继续猜猜看~`;
+                } else {
+                    infoBanner.innerHTML = '🎊 全部揭晓完毕！点击「全部隐藏」可重新开始猜谜~';
+                }
+            }
+        }
+
+        // ========== 文件处理（含压缩） ==========
+        async function handleFiles(files) {
+            if (!files || files.length === 0) return;
+            const imageFiles = Array.from(files).filter(f =>
+                f.type.startsWith('image/') && /\.(png|jpg|jpeg|webp)$/i.test(f.name)
+            );
+            if (imageFiles.length === 0) {
+                alert('请选择PNG、JPG或WebP格式的图片文件~');
+                return;
+            }
+            const newPhotos = [];
+            for (const file of imageFiles) {
+                try {
+                    const dataUrl = await readFileAsDataURL(file);
+                    const compressed = await compressImage(dataUrl, 200, 200, 0.6);
+                    let name = file.name.replace(/\.(png|jpg|jpeg|webp)$/i, '').trim();
+                    if (!name) name = '同学' + (photoDataList.length + newPhotos.length + 1);
+                    newPhotos.push({
+                        name: name,
+                        dataUrl: compressed,
+                        id: ++photoIdCounter,
+                    });
+                } catch (err) {
+                    console.warn('处理图片失败:', file.name, err);
+                }
+            }
+            if (newPhotos.length > 0) {
+                photoDataList = photoDataList.concat(newPhotos);
+                renderAllPhotos();
+                setTimeout(() => {
+                    galleryScroll.scrollTop = galleryScroll.scrollHeight;
+                }, 200);
+                playClickSound();
+            }
+        }
+
+        function readFileAsDataURL(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+
+        btnUpload.addEventListener('click', () => {
+            initAudioContext();
+            fileInput.click();
+        });
+        fileInput.addEventListener('change', (e) => {
+            handleFiles(e.target.files);
+            fileInput.value = '';
+        });
+
+        // 拖拽上传
+        galleryWrapper.addEventListener('dragover', (e) => { e.preventDefault(); galleryWrapper.style.borderColor = '#f48fb1'; });
+        galleryWrapper.addEventListener('dragleave', (e) => { e.preventDefault(); galleryWrapper.style.borderColor = ''; });
+        galleryWrapper.addEventListener('drop', (e) => {
+            e.preventDefault();
+            galleryWrapper.style.borderColor = '';
+            initAudioContext();
+            handleFiles(e.dataTransfer.files);
+        });
+        document.addEventListener('dragover', (e) => { e.preventDefault(); galleryWrapper.style.borderColor = '#f48fb1'; });
+        document.addEventListener('drop', (e) => {
+            e.preventDefault();
+            galleryWrapper.style.borderColor = '';
+            if (galleryWrapper.contains(e.target)) {
+                initAudioContext();
+                handleFiles(e.dataTransfer.files);
+            }
+        });
+
+        // ========== 手动拖拽滚动（含惯性） ==========
+        let isDragging = false, dragStartY = 0, scrollStartY = 0, dragVelocity = 0, lastDragY = 0, lastDragTime = 0, inertiaFrameId = null;
+        galleryScroll.addEventListener('mousedown', (e) => {
+            if (e.target.closest('.card-name-tag') || e.target.closest('.card-image-wrap') || e.target.closest('button')) return;
+            isDragging = true;
+            dragStartY = e.clientY;
+            scrollStartY = galleryScroll.scrollTop;
+            lastDragY = e.clientY;
+            lastDragTime = performance.now();
+            dragVelocity = 0;
+            galleryScroll.style.cursor = 'grabbing';
+            galleryScroll.style.scrollBehavior = 'auto';
+            stopAutoScroll();
+            cancelInertia();
+            e.preventDefault();
+        });
+        window.addEventListener('mousemove', (e) => {
+            if (!isDragging) return;
+            const dy = dragStartY - e.clientY;
+            galleryScroll.scrollTop = scrollStartY + dy;
+            const now = performance.now();
+            const dt = now - lastDragTime;
+            if (dt > 0) dragVelocity = (lastDragY - e.clientY) / dt;
+            lastDragY = e.clientY;
+            lastDragTime = now;
+        });
+        window.addEventListener('mouseup', () => {
+            if (!isDragging) return;
+            isDragging = false;
+            galleryScroll.style.cursor = 'grab';
+            if (Math.abs(dragVelocity) > 0.05) startInertia(dragVelocity);
+            dragVelocity = 0;
+        });
+        galleryScroll.addEventListener('touchstart', (e) => {
+            if (e.target.closest('.card-name-tag') || e.target.closest('.card-image-wrap') || e.target.closest('button')) return;
+            isDragging = true;
+            dragStartY = e.touches[0].clientY;
+            scrollStartY = galleryScroll.scrollTop;
+            lastDragY = e.touches[0].clientY;
+            lastDragTime = performance.now();
+            dragVelocity = 0;
+            galleryScroll.style.scrollBehavior = 'auto';
+            stopAutoScroll();
+            cancelInertia();
+        }, { passive: false });
+        galleryScroll.addEventListener('touchmove', (e) => {
+            if (!isDragging) return;
+            const dy = dragStartY - e.touches[0].clientY;
+            galleryScroll.scrollTop = scrollStartY + dy;
+            const now = performance.now();
+            const dt = now - lastDragTime;
+            if (dt > 0) dragVelocity = (lastDragY - e.touches[0].clientY) / dt;
+            lastDragY = e.touches[0].clientY;
+            lastDragTime = now;
+        }, { passive: false });
+        galleryScroll.addEventListener('touchend', () => {
+            if (!isDragging) return;
+            isDragging = false;
+            if (Math.abs(dragVelocity) > 0.05) startInertia(dragVelocity);
+            dragVelocity = 0;
+        });
+        function startInertia(velocity) {
+            cancelInertia();
+            let v = velocity;
+            function step() {
+                if (Math.abs(v) < 0.02 || isDragging) { cancelInertia(); return; }
+                galleryScroll.scrollTop += v * 16;
+                v *= 0.95;
+                inertiaFrameId = requestAnimationFrame(step);
+            }
+            inertiaFrameId = requestAnimationFrame(step);
+        }
+        function cancelInertia() {
+            if (inertiaFrameId) { cancelAnimationFrame(inertiaFrameId); inertiaFrameId = null; }
+        }
+        galleryScroll.addEventListener('wheel', (e) => {
+            if (isDragging) return;
+            stopAutoScroll();
+            cancelInertia();
+            galleryScroll.style.scrollBehavior = 'auto';
+            galleryScroll.scrollTop += e.deltaY;
+        }, { passive: true });
+
+        // ========== 自动滚动（速度可调） ==========
+        function startAutoScroll() {
+            if (isAutoScrolling || photoDataList.length === 0) return;
+            isAutoScrolling = true;
+            btnAutoScroll.classList.add('active');
+            btnAutoScroll.querySelector('.btn-label').textContent = '自动:开';
+            galleryScroll.classList.add('auto-scrolling');
+            autoScrollStep();
+        }
+        function stopAutoScroll() {
+            isAutoScrolling = false;
+            btnAutoScroll.classList.remove('active');
+            btnAutoScroll.querySelector('.btn-label').textContent = '自动滚动';
+            galleryScroll.classList.remove('auto-scrolling');
+            if (autoScrollTimer) {
+                cancelAnimationFrame(autoScrollTimer);
+                autoScrollTimer = null;
+            }
+        }
+        function toggleAutoScroll() {
+            isAutoScrolling ? stopAutoScroll() : startAutoScroll();
+        }
+        function autoScrollStep() {
+            if (!isAutoScrolling) { autoScrollTimer = null; return; }
+            const maxScroll = galleryScroll.scrollHeight - galleryScroll.clientHeight;
+            if (galleryScroll.scrollTop >= maxScroll - 2) {
+                galleryScroll.scrollTop = 0;
+            } else {
+                galleryScroll.scrollTop += autoScrollSpeed;
+            }
+            autoScrollTimer = requestAnimationFrame(autoScrollStep);
+        }
+
+        btnAutoScroll.addEventListener('click', () => {
+            initAudioContext();
+            toggleAutoScroll();
+        });
+
+        // 速度滑块
+        speedSlider.addEventListener('input', () => {
+            autoScrollSpeed = parseFloat(speedSlider.value);
+            speedValue.textContent = autoScrollSpeed.toFixed(1);
+        });
+        speedValue.textContent = autoScrollSpeed.toFixed(1);
+
+        // ========== 重置、全部隐藏、导出导入按钮 ==========
+        btnResetAll.addEventListener('click', () => {
+            initAudioContext();
+            if (photoDataList.length === 0) return;
+            if (confirm('确定要清除所有照片吗？此操作不可恢复，建议先导出备份。')) {
+                stopAutoScroll();
+                cancelInertia();
+                photoDataList = [];
+                photoIdCounter = 0;
+                renderAllPhotos();
+                galleryScroll.scrollTop = 0;
+                clearStorage();
+                playClickSound();
+            }
+        });
+
+        btnHideAll.addEventListener('click', () => {
+            initAudioContext();
+            document.querySelectorAll('.card-name-tag.revealed').forEach(tag => tag.classList.remove('revealed'));
+            document.querySelectorAll('.photo-card.revealed').forEach(card => card.classList.remove('revealed'));
+            updateInfoBanner();
+            playClickSound();
+            galleryScroll.scrollTop = 0;
+            stopAutoScroll();
+        });
+
+        btnExport.addEventListener('click', exportData);
+        btnImport.addEventListener('click', () => {
+            initAudioContext();
+            importFileInput.click();
+        });
+        importFileInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                importData(e.target.files[0]);
+                importFileInput.value = '';
+            }
+        });
+
+        // ========== 键盘快捷键 ==========
+        window.addEventListener('keydown', (e) => {
+            if (document.activeElement !== document.body) return;
+            const key = e.key.toLowerCase();
+            if (key === 'a') { e.preventDefault(); initAudioContext(); toggleAutoScroll(); }
+            else if (key === 'm') { e.preventDefault(); toggleMusic(); }
+            else if (key === 'h') { e.preventDefault(); initAudioContext(); btnHideAll.click(); }
+            else if (key === 'r') { e.preventDefault(); initAudioContext(); btnResetAll.click(); }
+        });
+
+        // ========== 页面初始化：加载本地存储 ==========
+        function init() {
+            const savedPhotos = loadFromStorage();
+            if (savedPhotos.length > 0) {
+                photoDataList = savedPhotos;
+                photoIdCounter = Math.max(...savedPhotos.map(d => d.id), 0);
+                renderAllPhotos();
+                infoBanner.innerHTML = '✨ 欢迎回来！已加载上次保存的照片。点击卡片开始猜谜吧~';
+            } else {
+                renderAllPhotos();
+            }
+            galleryScroll.style.cursor = 'grab';
+            // 音乐按钮初始文字
+            btnMusic.querySelector('.btn-label').textContent = '音乐';
+            btnAutoScroll.querySelector('.btn-label').textContent = '自动滚动';
+            speedValue.textContent = autoScrollSpeed.toFixed(1);
+            updateInfoBanner();
+
+            // 首次交互激活音频（监听全局点击）
+            document.body.addEventListener('click', function audioUnlock() {
+                initAudioContext();
+                if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+            }, { once: true });
+        }
+
+        init();
+        console.log('🌟 猜猜我是谁 v2.0 - 已支持本地存储、导出导入、速度调节');
+    })();
+    </script>
+</body>
+</html>
